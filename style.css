@@ -35,3 +35,41 @@ body{font-size:16px;line-height:1.7}.nav{background:var(--bg);padding:16px clamp
 .hero-stage .research-emblem{position:relative;width:min(520px,calc(100% - 48px));margin:30px auto 0;transform:none}
 }
 @media(max-width:380px){.research-emblem .art-bottom{font-size:8px;letter-spacing:1px}}
+
+/* Field edition: preserve native film framing and a smaller animated identity. */
+.hero.hero-film{min-height:clamp(650px,calc(100svh - 70px),790px);background:#101e1a url('assets/fieldwork-sharp-poster.jpg') right center/min(75%,1100px) auto no-repeat;padding-top:85px;padding-bottom:130px;}
+.hero-film .hero-video{inset:0 0 0 auto;width:min(75%,1100px);height:100%;object-fit:contain;object-position:right center;}
+.hero-film::before{background:linear-gradient(90deg,#101e1a 0%,#101e1af5 17%,#101e1ada 32%,#101e1a85 49%,#101e1a18 70%,transparent 100%),linear-gradient(0deg,#101e1a 0%,#101e1a10 24%,transparent 85%,#101e1a35 100%);}
+.hero-stage .hero-copy{width:66%;max-width:780px;}
+.hero-stage .hero-film h1{font-size:clamp(48px,5.2vw,85px)}
+.hero-stage .hero-film .intro{max-width:590px;}
+.hero-stage .research-emblem{position:absolute;top:24px;right:max(3vw,18px);width:clamp(180px,17vw,250px);margin:0;transform:none;padding:8px;border-radius:5px;background:#20352eea;box-shadow:0 7px 25px #071b1740;pointer-events:none;}
+.research-emblem .emblem{padding:3px;}.research-emblem .wave{max-height:31px;margin:3px 0;}.research-emblem .art-bottom{font-size:7px;letter-spacing:.65px;padding:0 0 2px;gap:3px;}
+.purpose-image{min-height:0;aspect-ratio:3/2;border-radius:5px;}.purpose-image img{object-fit:cover;}
+.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}.field-grid figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:5px;overflow:hidden;}.field-grid img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;}.field-grid figcaption{padding:17px 19px 19px;}.field-grid h3{font-size:23px;}.field-grid p,.photo-credit{color:var(--muted);font-size:13px;margin:8px 0 0;}.photo-credit{margin-top:16px;}
+@media(max-width:1050px) and (min-width:701px){.hero-stage .hero-copy{width:74%;}.hero-stage .research-emblem{width:165px;top:17px;}.field-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.nav nav{gap:12px;}}
+@media(max-width:700px){.hero.hero-film{min-height:0;padding:calc(60vw + 24px) 24px 130px;background-size:100% auto;background-position:center top;}.hero-film .hero-video{inset:0 0 auto 0;width:100%;height:auto;aspect-ratio:852/512;object-fit:contain;}.hero-film::before{background:linear-gradient(180deg,transparent 0,transparent 34vw,#101e1a 60vw,#101e1a 100%);}.hero-stage .hero-copy{width:100%;}.hero-stage .hero-film h1{font-size:clamp(43px,10vw,68px);}.hero-stage .research-emblem{top:10px;right:10px;width:126px;padding:5px;}.research-emblem .wave{max-height:18px;}.research-emblem .art-bottom{font-size:5px;letter-spacing:.15px;}.purpose-image{aspect-ratio:3/2;}.field-grid{grid-template-columns:1fr;gap:16px;}.field-grid h3{font-size:24px;}.nav nav a[href="#field"]{display:none;}}
+
+/* Terrestrial edition: consistent inset, readable labels and aligned emblem elements. */
+.hero-stage .research-emblem{width:clamp(218px,17vw,270px);top:24px;right:max(6vw,24px);padding:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:center;}
+.research-emblem .emblem{width:100%;margin:0;padding:4px;min-height:0;}
+.research-emblem .emblem img{width:100%;height:auto;object-fit:contain;}
+.research-emblem .wave{width:100%;height:auto;max-height:none;margin:0;aspect-ratio:460/70;}
+.research-emblem .art-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:0;width:100%;padding:0 0 2px;margin:0;letter-spacing:.45px;font-size:8px;line-height:1.25;white-space:nowrap;}
+.research-emblem .art-bottom span:nth-child(1){text-align:left;}.research-emblem .art-bottom span:nth-child(2){text-align:center;}.research-emblem .art-bottom span:nth-child(3){text-align:right;}
+.field-grid figure{display:flex;flex-direction:column;}.field-grid figcaption{flex:1;}.field-grid p{line-height:1.6;}
+@media(min-width:701px) and (max-width:1050px){.hero-stage .research-emblem{width:190px;top:18px;right:24px;padding:8px;gap:4px;}.research-emblem .art-bottom{font-size:7px;letter-spacing:.25px;}}
+@media(max-width:700px){.hero-stage .research-emblem{width:clamp(146px,37vw,190px);top:12px;right:12px;padding:7px;gap:4px;}.research-emblem .art-bottom{font-size:6px;letter-spacing:.1px;}.research-emblem .emblem{padding:3px;}}
+
+/* Consistent editorial alignment across all narrative text. */
+:where(main, footer) :is(p, li, dd, blockquote, figcaption) {
+  text-align: justify;
+  text-align-last: start;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+/* Preserve alignment of short labels, credits and control readouts. */
+:where(main, footer) :is(.eyebrow, .hero-identity, .hero-affiliation, .photo-credit, .audio-credit, .audio-status, .music-credit) {
+  text-align: start;
+  hyphens: none;
+}

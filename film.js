@@ -3,7 +3,7 @@
 const film=document.getElementById('hero-video'), toggle=document.getElementById('film-toggle'), sound=document.getElementById('film-sound'), volume=document.getElementById('film-volume'), status=document.getElementById('film-status'), lab=document.getElementById('field-audio'), hero=document.getElementById('home');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let userPaused=motion.matches, visible=true, soundEnabled=false;
-film.muted=true; film.volume=.35;
+film.muted=true; film.volume=.35; if(motion.matches){film.autoplay=false;film.pause();}
 function render(){toggle.textContent=film.paused?'▷ Play video':'Ⅱ Pause video';toggle.setAttribute('aria-label',film.paused?'Play background video':'Pause background video');sound.textContent=film.muted?'♫ Enable music':'♫ Mute music';sound.setAttribute('aria-pressed',String(!film.muted));}
 function tryPlay(){if(userPaused||!visible||document.hidden)return;film.play().catch(()=>{status.textContent='Autoplay unavailable. Press Play video.';render()});}
 function muteFilm(){soundEnabled=false;film.muted=true;render();}
