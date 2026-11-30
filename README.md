@@ -1,1 +1,3 @@
-Terrestrial ecology edition (20261130-terrestrial5). Extract ZIP; upload root files to repository main, and contents of assets to assets. The cumulative small update includes index.html, style.css, app.js and content.js for the existing Field Cinematic website. Original video, Horizons audio, photography, CV, animation and scientific data are unchanged. Video autoplays muted, music can be enabled.
+# Website — alignment update
+
+Replace root `index.html` and `style.css` together. The complete package includes all media and scripts. Full-width video uses cover cropping; the original video and soundtrack are unchanged. Shared site-wide content edges and responsive hero/section grids. Headings and controls stay start-aligned; paragraphs remain justified.
