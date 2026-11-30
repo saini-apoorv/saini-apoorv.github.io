@@ -10,43 +10,21 @@ $('#project-grid').innerHTML=projects.map((p,i)=>`<article class="project" data-
 $$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{$$('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});$$('.project').forEach(p=>p.hidden=b.dataset.filter!=='all'&&!p.dataset.tags.split(' ').includes(b.dataset.filter))}));
 let pubFilter='all';function renderPubs(){let q=$('#pub-search').value.trim().toLowerCase();let list=publications.filter(p=>(pubFilter==='all'||p[0]===pubFilter)&&p.join(' ').toLowerCase().includes(q));$('#pub-list').innerHTML=list.length?list.map(p=>`<article class="pub"><div><span class="status">${({published:'Published',review:'Under review',report:'Report'})[p[0]]}</span><span class="year">${esc(p[1])}</span></div><div><h3>${esc(p[2])}</h3>${p[3]?`<p>${esc(p[3]).replace(/Saini, A\./g,'<strong>Saini, A.</strong>')}</p>`:''}<p><em>${esc(p[4])}</em></p>${p[5]?`<a class="doi" href="https://doi.org/${esc(p[5])}">DOI ↗</a>`:''}</div></article>`).join(''):'<p>No matching research outputs.</p>'}renderPubs();$('#pub-search').addEventListener('input',renderPubs);$$('[data-pub]').forEach(b=>b.addEventListener('click',()=>{pubFilter=b.dataset.pub;$$('[data-pub]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});renderPubs()}));
 $('#wildtrax-projects').innerHTML=wildtraxProjects.map(p=>`<div class="dataset"><a href="${safeUrl(p.url)}">${esc(p.title)} ↗</a><p>${esc(p.access)} · ${esc(p.description||'')}</p></div>`).join('');
-// Deterministic synthetic signal and noise (not field data).
-const c=$('#signal'),ctx=c.getContext('2d'),slider=$('#noise');let seed=85;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const noise=Array.from({length:c.width},()=> (rand()+rand()+rand()-1.5)*.9);function signal(t){return (.15+.75*Math.pow(Math.sin(t*Math.PI*3),2))*Math.sin(t*2*Math.PI*18)}function render(){const db=Number(slider.value),amp=Math.pow(10,db/20),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#45675a';ctx.lineWidth=1;for(let y=20;y<h;y+=37){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}function draw(color,fn){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.6;for(let x=0;x<w;x++){let y=h/2-fn(x)*48;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}draw('#a9d8c0',x=>signal(x/w));draw('#e8b477',x=>signal(x/w)+amp*noise[x]);$('#noise-value').textContent=`${db>0?'+':''}${db} dB`;$('#snr-label').textContent=`Model SNR ${-db>0?'+':''}${-db} dB`;const radius=100*Math.pow(10,(-30-db)/20);$('#radius').textContent=`${radius.toFixed(1)}%`;$('#radius-bar').style.width=`${radius}%`;}slider.addEventListener('input',render);$('#reset').addEventListener('click',()=>{slider.value=-12;render()});render();
-// Real field recording, with a separately generated background noise layer.
-// Original recording remains unmodified on the source server; playback mix is ephemeral.
-const ovenbirdURL='https://upload.wikimedia.org/wikipedia/commons/e/e9/Seiurus_aurocapilla_-_Ovenbird_XC77882.mp3';
-let audioContext, noiseSource=null, noiseGain=null, bird=null, starting=false, generation=0;
-const listen=$('#listen'), audioStatus=$('#audio-status');
-function updateNoise(){if(noiseGain&&audioContext){const db=Number(slider.value);noiseGain.gain.setTargetAtTime(.065*Math.pow(10,db/20),audioContext.currentTime,.06)}}
-slider.addEventListener('input',updateNoise);$('#reset').addEventListener('click',updateNoise);
-function stopAudio(message='Playback stopped.'){
-  generation++;starting=false;
-  if(bird){bird.pause();bird.removeAttribute('src');bird.load();bird=null;}
-  if(noiseSource){try{noiseSource.stop()}catch{}noiseSource.disconnect();noiseSource=null;}
-  if(noiseGain){noiseGain.disconnect();noiseGain=null;}
-  listen.textContent='▷ Listen to Ovenbird';audioStatus.textContent=message;
-}
-listen.addEventListener('click',async()=>{
-  if(bird||starting){stopAudio();return;}
-  const id=++generation;starting=true;listen.textContent='■ Cancel';audioStatus.textContent='Loading the Ovenbird recording…';
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC)throw Error('Web Audio is unavailable');
-    audioContext=audioContext||new AC();
-    const resume=audioContext.resume();
-    const media=new Audio();bird=media;media.preload='auto';media.loop=true;media.volume=.23;media.src=ovenbirdURL;
-    // Native media playback avoids requiring cross-origin decoding permission.
-    const play=media.play();await Promise.all([resume,play]);
-    if(id!==generation)return;
-    const sr=audioContext.sampleRate, buf=audioContext.createBuffer(1,sr*4,sr),data=buf.getChannelData(0);
-    let last=0,ss=0;for(let i=0;i<data.length;i++){last=.80*last+.20*(Math.random()*2-1);data[i]=last;ss+=last*last;}
-    const rms=Math.sqrt(ss/data.length)||1;for(let i=0;i<data.length;i++)data[i]/=rms;
-    noiseSource=audioContext.createBufferSource();noiseSource.buffer=buf;noiseSource.loop=true;
-    noiseGain=audioContext.createGain();noiseGain.gain.value=.065*Math.pow(10,Number(slider.value)/20);
-    noiseSource.connect(noiseGain);noiseGain.connect(audioContext.destination);noiseSource.start();
-    starting=false;listen.textContent='■ Stop audio';audioStatus.textContent='Playing real Ovenbird song. Adjust the slider to change the simulated background noise.';
-    media.addEventListener('error',()=>{if(id===generation)stopAudio('Recording unavailable. Use the original recording link below.');});
-  }catch(e){if(id===generation)stopAudio('Audio could not be loaded here. Try again or open the original recording link below.');}
-});
-window.addEventListener('pagehide',()=>stopAudio());
+// Original same-origin audio and a separately generated, RMS-normalised noise layer.
+const slider=$('#noise'), media=$('#field-audio'), listen=$('#listen'), seek=$('#seek');
+const noiseToggle=$('#enable-noise'), vol=$('#volume'), status=$('#audio-status');
+const recordingRMS=0.00958999153226614, recordingPeak=0.109222412109375;
+// Uniform playback gain only. Reserve headroom for original and maximum added noise.
+let ac, source, noiseGain, originalGain, master, noiseSource, noisePeak=4, starting=false, generation=0;
+const formatTime=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function updatePosition(){const t=media.currentTime||0;const d=Number.isFinite(media.duration)?media.duration:120;seek.max=d;seek.value=t;$('#play-time').textContent=`${formatTime(t)} / ${formatTime(d)}`;$('#playhead').style.left=`${Math.min(100,100*t/d)}%`;}
+function updateControls(){const db=Number(slider.value), enabled=noiseToggle.checked;$('#noise-value').textContent=`${db>0?'+':''}${db} dB`;$('#snr-label').textContent=enabled?`Recording / added noise ${-db>0?'+':''}${-db} dB`:'Original only';slider.disabled=!enabled;const radius=100*Math.pow(10,(-30-db)/20);$('#radius').textContent=enabled?`${radius.toFixed(1)}%`:'—';$('#radius-bar').style.width=enabled?`${radius}%`:'0%';$('#volume-value').textContent=`${vol.value}%`;if(ac&&master){const now=ac.currentTime;noiseGain.gain.setTargetAtTime(enabled&&!media.paused?recordingRMS*Math.pow(10,db/20):0,now,.025);master.gain.setTargetAtTime(Number(vol.value)/100,now,.025);}}
+function initAudio(){if(ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio unavailable');ac=new AC();source=ac.createMediaElementSource(media);originalGain=ac.createGain();noiseGain=ac.createGain();master=ac.createGain();const mix=ac.createGain();
+const sr=ac.sampleRate, buf=ac.createBuffer(1,sr*8,sr), data=buf.getChannelData(0);let last=0,ss=0;for(let i=0;i<data.length;i++){last=.90*last+.10*(Math.random()*2-1);data[i]=last;ss+=last*last;}const rms=Math.sqrt(ss/data.length)||1;noisePeak=0;for(let i=0;i<data.length;i++){data[i]/=rms;noisePeak=Math.max(noisePeak,Math.abs(data[i]));}
+// Shared gain sets a conservative peak bound, preserving relative RMS ratios.
+mix.gain.value=Math.min(8,.8/(recordingPeak*1.15+noisePeak*recordingRMS*Math.pow(10,10/20)));master.gain.value=Number(vol.value)/100;noiseGain.gain.value=0;source.connect(originalGain);originalGain.connect(mix);noiseGain.connect(mix);mix.connect(master);master.connect(ac.destination);noiseSource=ac.createBufferSource();noiseSource.buffer=buf;noiseSource.loop=true;noiseSource.connect(noiseGain);noiseSource.start();}
+function stopNoise(){if(ac&&noiseGain)noiseGain.gain.setTargetAtTime(0,ac.currentTime,.015);}
+listen.addEventListener('click',async()=>{if(starting||!media.paused){generation++;starting=false;media.pause();stopNoise();listen.textContent='▷ Play soundscape';status.textContent='Paused.';return;}const id=++generation;starting=true;listen.textContent='Cancel';status.textContent='Loading recording…';try{initAudio();const resumed=ac.resume();const played=media.play();await Promise.all([resumed,played]);if(id!==generation)return;starting=false;listen.textContent='Ⅱ Pause';status.textContent='Playing original field recording. Toggle added noise to experiment.';updateControls();}catch(e){if(id!==generation)return;starting=false;media.pause();stopNoise();listen.textContent='▷ Play soundscape';status.textContent='Audio playback unavailable. Use the direct recording link below.';}});
+media.addEventListener('play',updateControls);media.addEventListener('pause',()=>{stopNoise();if(!starting)listen.textContent='▷ Play soundscape';});media.addEventListener('ended',()=>{stopNoise();listen.textContent='▷ Play soundscape';status.textContent='Recording finished.';updatePosition();});media.addEventListener('error',()=>{stopNoise();status.textContent='Recording could not be loaded. Check the audio file or try the direct link.';});
+media.addEventListener('loadedmetadata',updatePosition);media.addEventListener('timeupdate',updatePosition);seek.addEventListener('input',()=>{if(Number.isFinite(media.duration))media.currentTime=Number(seek.value);updatePosition()});$('#spectrogram-frame').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if(Number.isFinite(media.duration)){media.currentTime=Math.max(0,Math.min(media.duration,(e.clientX-r.left)/r.width*media.duration));updatePosition();}});$('#restart').addEventListener('click',()=>{media.currentTime=0;updatePosition()});$('#loop-audio').addEventListener('change',e=>media.loop=e.target.checked);[slider,vol].forEach(el=>el.addEventListener('input',updateControls));noiseToggle.addEventListener('change',updateControls);$('#reset').addEventListener('click',()=>{slider.value=-12;noiseToggle.checked=false;updateControls()});window.addEventListener('pagehide',()=>{generation++;media.pause();stopNoise();});updateControls();updatePosition();
 let start=null;function waveFrame(ms){if(start===null)start=ms;const phase=(ms-start)/1200;const d=Array.from({length:151},(_,i)=>{let x=i*460/150,y=35+Math.sin(i*.44+phase*2)*Math.sin(i*.075+phase)*Math.sin(i*Math.PI/150)*23;return `${i?'L':'M'}${x.toFixed(1)} ${y.toFixed(1)}`}).join(' ');$('#hero-wave').setAttribute('d',d);if(!reduced)requestAnimationFrame(waveFrame)}requestAnimationFrame(waveFrame);
