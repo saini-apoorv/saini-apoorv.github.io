@@ -1,0 +1,1 @@
+Upload index.html, app.js, and style.css to the repository root. Upload assets/Apoorv_Saini_CV.pdf inside the existing assets folder. Keep all other files unchanged. The CV is the original supplied PDF, including phone number and referee contact information; review before public posting. No change to sound data, localisation or footprint code.
